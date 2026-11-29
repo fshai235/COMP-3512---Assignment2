@@ -216,8 +216,9 @@ document.addEventListener("DOMContentLoaded", () => {
             consel.appendChild(International);
 
             ship.appendChild(innership);
-            ship.appendChild(shipsel);
             ship.appendChild(consel);
+            ship.appendChild(shipsel);
+            
 
             cart.appendChild(shipSumm)
             main.appendChild(cart);
@@ -494,6 +495,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 fea.dataset.thumbnail = pro.thumbnail;
                 fea.dataset.price = pro.price;
                 fea.dataset.stock = pro.stock
+                fea.dataset.description = pro.description;
                 fea.setAttribute("id", pro.id)
                 feabutton.addEventListener("click", (e) => { singleProduct(e, "Home/") })
                 featured.appendChild(feabutton);
