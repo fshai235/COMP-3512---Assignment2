@@ -493,6 +493,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 fea.dataset.title = pro.title;
                 fea.dataset.thumbnail = pro.thumbnail;
                 fea.dataset.price = pro.price;
+                fea.dataset.stock = pro.stock
                 fea.setAttribute("id", pro.id)
                 feabutton.addEventListener("click", (e) => { singleProduct(e, "Home/") })
                 featured.appendChild(feabutton);
