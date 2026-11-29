@@ -1,15 +1,18 @@
 document.addEventListener("DOMContentLoaded", () => {
     const main = document.querySelector("#mainView");
     const pageHeading = document.querySelector("main h2");
-    const shoppingCart = [];
+    // const shoppingCart = [];
+    const shoppingCart = retrieveStorage();
 
-    const clic = document.querySelector("#cartCount");
-    let amount = 0;
-    const cartLocal = retrieveStorage();
-    for (let p of cartLocal) {
-        amount += Number(p.quantity);
+    function cartAmount() {
+        let amount = 0;
+        const clic = document.querySelector("#cartCount");
+        for (let p of shoppingCart) {
+            amount += Number(p.quantity);
+        }//how to update cart amount
+        clic.textContent = amount;
     }
-    clic.textContent = amount;
+
 
     function cartItem(id, name, price, quantity, thumbnail, description) {//constructor function
         this.id = id;
@@ -33,7 +36,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function addToCart(e, count) {
-        //count += 1;//figure out different way to implement count
         const newItem = new cartItem(e.target.id, e.target.dataset.title, e.target.dataset.price, count, e.target.dataset.thumbnail, e.target.dataset.description);
         shoppingCart.push(newItem);
         for (let i = 0; i < shoppingCart.length; i++) {
@@ -41,18 +43,25 @@ document.addEventListener("DOMContentLoaded", () => {
                 shoppingCart.splice(i, 1);
             }
         }
+        console.log(shoppingCart);
         updateStorage()
-
-        toasterMessage("You have added " + e.target.dataset.title + " to cart");
+        cartAmount();
+        toasterMessage("You have added " + e.target.dataset.title + " to cart. Reload page to see cart amount.");
     }
 
     function delItem(e) {
         const btn = e.target;
         const id = btn.dataset.id;
-        console.log(e.target.dataset.quantity)
+
         if (e.target.dataset.quantity > 1) {
-            //e.target.dataset.quantity -= 1;
+            e.target.dataset.quantity -= 1;
+            for (let p of shoppingCart) {
+                if (p.id == e.target.dataset.id) {
+                    p.quantity -= 1;
+                }
+            }
             updateStorage()
+            cartAmount();
             cartView()
         } else {
             for (let i = 0; i < shoppingCart.length; i++) {
@@ -60,8 +69,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     shoppingCart.splice(i, 1);
                 }
             }
-            // e.target.dataset.quantity = 0;
             updateStorage();
+            cartAmount();
             cartView();
         }
 
@@ -77,153 +86,246 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     //Shopping Cart View
-
     const cart = document.querySelector("#CART");
     cart.addEventListener("click", cartView);
 
     function cartView(e) {
+        cartAmount();
         main.innerHTML = "";
         pageHeading.textContent = "Shopping Cart";
-        const localCart = retrieveStorage();
+        if (shoppingCart.length != 0) {
+            const items = document.createElement("div");
+            items.setAttribute("id", "cartItems");
+            const itable = document.createElement("table");
+            itable.setAttribute("id", "cartInfo")
+            const trHead = document.createElement("tr");
+            const th1 = document.createElement("th");
+            const th2 = document.createElement("th");
+            th2.textContent = "Items";
+            const th3 = document.createElement("th");
+            const th4 = document.createElement("th");
+            th3.textContent = "Price";
+            const th5 = document.createElement("th");
+            th4.textContent = "Quantity";
+            const th6 = document.createElement("th");
+            th5.textContent = "Subtotal";
+            trHead.appendChild(th1);
+            trHead.appendChild(th2);
+            trHead.appendChild(th3);
+            trHead.appendChild(th4);
+            trHead.appendChild(th5);
+            trHead.appendChild(th6);
+            itable.appendChild(trHead);
+            let st = 0;
+            for (let c of shoppingCart) {
+                const tr = document.createElement("tr");
+                const deleteItem = document.createElement("td");
+                const del = document.createElement("button");
+                del.textContent = "Remove Item";
+                del.dataset.id = c.id;
+                del.dataset.quantity = c.quantity;
+                del.addEventListener("click", delItem);
+                deleteItem.appendChild(del);
+                const item = document.createElement("td");
+                const p = document.createElement("p");
+                p.textContent = c.name;
+                p.style.textAlign = "center";
+                const img = document.createElement("img");
+                img.src = c.thumbnail;
+                item.appendChild(p);
+                item.appendChild(img);
 
-        const items = document.createElement("div");
-        items.setAttribute("id", "cartItems");
-        const itable = document.createElement("table");
-        itable.setAttribute("id", "cartInfo")
-        const trHead = document.createElement("tr");
-        const th1 = document.createElement("th");
-        const th2 = document.createElement("th");
-        th2.textContent = "Items";
-        const th3 = document.createElement("th");
-        const th4 = document.createElement("th");
-        th3.textContent = "Price";
-        const th5 = document.createElement("th");
-        th4.textContent = "Quantity";
-        const th6 = document.createElement("th");
-        th5.textContent = "Subtotal";
-        trHead.appendChild(th1);
-        trHead.appendChild(th2);
-        trHead.appendChild(th3);
-        trHead.appendChild(th4);
-        trHead.appendChild(th5);
-        trHead.appendChild(th6);
-        itable.appendChild(trHead);
-        for (let c of localCart) {
-            //console.log(localCart);
-            const tr = document.createElement("tr");
-            const deleteItem = document.createElement("td");
-            const del = document.createElement("button");
-            del.textContent = "Remove Item";
-            del.dataset.id = c.id;
-            del.dataset.quantity = c.quantity;
-            del.addEventListener("click", delItem);
-            deleteItem.appendChild(del);
-            const item = document.createElement("td");
-            const p = document.createElement("p");
-            p.textContent = c.name;
-            p.style.textAlign = "center";
-            const img = document.createElement("img");
-            img.src = c.thumbnail;
-            item.appendChild(p);
-            item.appendChild(img);
-            // item.textContent = c.name;
+                const pris = document.createElement("td");
+                pris.textContent = "$" + c.price;
+                const quanti = document.createElement("td");
+                quanti.textContent = c.quantity;
+                quanti.style.textAlign = "center";
+                const subtotal = document.createElement("td");
+                let sbt = Number(c.price * c.quantity)
+                subtotal.textContent = "$" + sbt;
+                st += sbt;
 
-            const pris = document.createElement("td");
-            pris.textContent = "$" + c.price;
-            const quanti = document.createElement("td");
-            quanti.textContent = c.quantity;
-            quanti.style.textAlign = "center";
-            const subtotal = document.createElement("td");
-            subtotal.textContent = "$" + Number(c.price * c.quantity);
+                tr.appendChild(deleteItem);
+                tr.appendChild(item);
+                tr.appendChild(pris);
+                tr.appendChild(quanti);
+                tr.appendChild(subtotal);
+                itable.appendChild(tr);
+            }
+            const cart = document.createElement("div");
+            const delAll = document.createElement("button");
+            delAll.textContent = "Remove all Items";
+            delAll.setAttribute("id", "delAll");
+            delAll.addEventListener("click", () => {
+                removeStorage();
+                // clic.textContent = "0";
+                cartAmount();
+                cartView();
+            })
+            cart.appendChild(itable);
+            cart.appendChild(delAll);
 
-            tr.appendChild(deleteItem);
-            tr.appendChild(item);
-            tr.appendChild(pris);
-            tr.appendChild(quanti);
-            tr.appendChild(subtotal);
-            itable.appendChild(tr);
+
+            const shipSumm = document.createElement("div");
+
+            shipSumm.setAttribute("id", "shipSumm");
+            const ship = document.createElement("div");
+            const innership = document.createElement("div");
+            const tsh = document.createElement("h4");
+            tsh.textContent = "Shipping";
+
+            innership.appendChild(tsh);
+
+
+            const shipsel = document.createElement("select");
+            shipsel.setAttribute("id", "shipsel");
+            const hidd = document.createElement("option");
+            hidd.textContent = "Select shipping type";
+            const stan = document.createElement("option");
+            stan.textContent = "Standard";
+            const exp = document.createElement("option");
+            exp.textContent = "Express";
+            const prio = document.createElement("option");
+            prio.textContent = "Priority";
+            shipsel.appendChild(hidd)
+            shipsel.appendChild(stan);
+            shipsel.appendChild(exp);
+            shipsel.appendChild(prio);
+
+            const consel = document.createElement("select");
+            consel.setAttribute("id", "consel");
+            const hid = document.createElement("option");
+            hid.textContent = "Select country";
+            const Canada = document.createElement("option");
+            Canada.textContent = "Canada";
+            Canada.dataset.Standard = "10";
+            Canada.dataset.Express = "25";
+            Canada.dataset.Priority = "35";
+            const UnitedStates = document.createElement("option");
+            UnitedStates.textContent = "United States";
+            UnitedStates.dataset.Standard = "15";
+            UnitedStates.dataset.Express = "25";
+            UnitedStates.dataset.Priority = "50";
+            const International = document.createElement("option");
+            International.textContent = "International";
+            International.dataset.Standard = "20";
+            International.dataset.Express = "30";
+            International.dataset.Priority = "50";
+            consel.appendChild(hid);
+            consel.appendChild(Canada);
+            consel.appendChild(UnitedStates);
+            consel.appendChild(International);
+
+            ship.appendChild(innership);
+            ship.appendChild(shipsel);
+            ship.appendChild(consel);
+
+            cart.appendChild(shipSumm)
+            main.appendChild(cart);
+
+            const summ = document.createElement("div");
+            const stitle = document.createElement("h4");
+            stitle.textContent = "Summary";
+            const sumTot = document.createElement("div");
+            sumTot.style.border = "2px solid black";
+            summ.appendChild(stitle);
+            summ.appendChild(sumTot);
+
+
+            shipSumm.appendChild(ship);
+
+            const summary = document.createElement("div");
+            summary.setAttribute("id", "screen");
+            const m = document.createElement("div");
+            m.setAttribute("id", "Summary");
+            const s = document.createElement("div");
+            s.setAttribute("id", "Summary");
+            const t = document.createElement("div");
+            t.setAttribute("id", "Summary");
+            const tt = document.createElement("div");
+            tt.setAttribute("id", "Summary");
+            const merch = document.createElement("span");
+            merch.textContent = "Merchandise";
+            const merchN = document.createElement("span");
+            merchN.textContent = "$" + st;
+            m.appendChild(merch);
+            m.appendChild(merchN);
+            const shipping = document.createElement("span");
+            shipping.textContent = "Shipping";
+            const shippingN = document.createElement("span");
+            let sham = 0;
+            if (st > 500) {
+                shippingN.textContent = "$" + sham.toFixed(2);
+            } else {
+                shipsel.addEventListener("change", (e) => {
+                    const data = shipsel.value;
+                    console.log(consel.value)
+                    if (consel.value != "Select country") {
+                        if (consel.value = "Canada") {
+                            sham = Number(Canada.dataset[data]).toFixed(2)
+                            shippingN.textContent = "$" + sham;
+                        } else if (consel.value = "United States") {
+                            sham = Number(UnitedStates.dataset[data]).toFixed(2)
+                            shippingN.textContent = "$" + sham;
+                        } else {
+                            sham = Number(International.dataset[data]).toFixed(2)
+                            shippingN.textContent = "$" + sham;
+                        }
+                    }
+
+                })
+            }
+
+            s.appendChild(shipping);
+            s.appendChild(shippingN);
+            const tax = document.createElement("span");
+            tax.textContent = "Tax";
+            const taxN = document.createElement("span");
+            let tam = 0;
+            consel.addEventListener("change", (e) => {
+                console.log(e.target.value)
+                if (e.target.value == "Canada") {
+                    tam = (Number(st) * 0.05).toFixed(2)
+                    taxN.textContent = "$" + tam;
+                } else {
+
+                    taxN.textContent = "$" + (Number(st) * 0.0).toFixed(2);
+
+                }//not sure what tax percentage US and International shipping have
+            })
+            t.appendChild(tax);
+            t.appendChild(taxN);
+            const total = document.createElement("span");
+            total.textContent = "Total";
+            const totalN = document.createElement("span");
+            totalN.textContent = "$" + (Number(st) + Number(sham) + Number(tam)).toFixed(2);
+            tt.appendChild(total);
+            tt.appendChild(totalN);
+            summary.style.border = "2px solid black";
+            sumTot.appendChild(m);
+            sumTot.appendChild(s);
+            sumTot.appendChild(t);
+            sumTot.appendChild(tt);
+
+            const checkoutButton = document.createElement("button");
+            checkoutButton.setAttribute("id", "checkoutButton");
+            checkoutButton.textContent = "Checkout";
+            checkoutButton.addEventListener("click", () => { toasterMessage("Purchase complete. Thank you for shopping!") })
+
+            summary.appendChild(summ);
+            summary.appendChild(checkoutButton);
+            main.appendChild(summary);
+
+        } else {
+            const empty = document.createElement("p");
+            empty.textContent = "Cart is empty. Checkout disabled.";
+            main.appendChild(empty)
         }
-        // main.appendChild(itable);
-        const cart = document.createElement("div");
-        const delAll = document.createElement("button");
-        delAll.textContent = "Remove all Items";
-        delAll.setAttribute("id", "delAll");//test later
-        delAll.addEventListener("click", () => {
-            removeStorage();
-            clic.textContent = "0";
-            cartView();
-        })
-        cart.appendChild(itable);
-        cart.appendChild(delAll);
-       
-
-        const shipSumm = document.createElement("div");
-        shipSumm.setAttribute("id", "shipSumm");
-        const ship = document.createElement("div");
-        const innership = document.createElement("div");
-        const tsh = document.createElement("h4");
-        tsh.textContent = "Shipping";
-
-        innership.appendChild(tsh);
-
-       
-        const shipsel = document.createElement("select");
-        const stan = document.createElement("option");
-        stan.textContent = "Standard";
-        const exp = document.createElement("option");
-        exp.textContent = "Express";
-        const prio = document.createElement("option");
-        prio.textContent = "Priority";
-        shipsel.appendChild(stan);
-        shipsel.appendChild(exp);
-        shipsel.appendChild(prio);
-
-         const consel = document.createElement("select");
-        const can = document.createElement("option");
-        can.textContent = "Canada";
-        const US = document.createElement("option");
-        US.textContent = "United States";
-        const inter = document.createElement("option");
-        inter.textContent = "International";
-        consel.appendChild(can);
-        consel.appendChild(US);
-        consel.appendChild(inter);
-
-        ship.appendChild(innership);
-        ship.appendChild(shipsel);
-        ship.appendChild(consel);
-
- cart.appendChild(shipSumm)
-        main.appendChild(cart);
-
- const summ = document.createElement("div");
- const stitle = document.createElement("h4");
- stitle.textContent = "Summary";
- const sumTot = document.createElement("div");
- sumTot.style.border = "2px solid black";
- //look at restaurant lab for this
- summ.appendChild(stitle);
- summ.appendChild(sumTot);
- 
-
-        shipSumm.appendChild(ship);
-
-        const summary = document.createElement("div");
-        summary.style.border = "2px solid black";
-
-        const checkoutButton = document.createElement("button");
-        checkoutButton.setAttribute("id", "checkoutButton");
-        checkoutButton.textContent = "Checkout";
-        checkoutButton.addEventListener("click", () => { toasterMessage("Purchase complete. Thank you for shopping!") })
-
-        //summary.appendChild(shipSumm);
-        summary.appendChild(summ);
-        summary.appendChild(checkoutButton);
-        main.appendChild(summary);
     };
 
     //Single Product View
     function singleProduct(e, path) {
+        cartAmount();
         let count = 0;
         main.innerHTML = "";
         pageHeading.textContent = path + "" + e.target.dataset.title;
@@ -241,16 +343,50 @@ document.addEventListener("DOMContentLoaded", () => {
         const desc = document.createElement("p")
         desc.textContent = e.target.dataset.description;
 
+        const choose = document.createElement("div");
+        const rev = document.createElement("div");
+       
+        rev.setAttribute("id", "rev")
+        const h4r = document.createElement("button");
+        h4r.textContent = "Customer Reviews";
+         const h4s = document.createElement("button");
+        h4s.textContent = "Specifications";
+         choose.appendChild(h4r);
+         choose.appendChild(h4s)
+         choose.appendChild(rev)
         const tags = document.createElement("div");
         const prourl = "https://dummyjson.com/products/" + e.target.id;
         fetch(prourl)
             .then(resp => resp.json())
             .then(product => {
+
                 for (let i of product.tags) {
                     const tag = document.createElement("button");
                     tag.textContent = i;
                     tags.appendChild(tag);
                 };
+                
+                h4r.addEventListener("click", ()=>{
+                    rev.innerHTML = "";
+                    for (let r of product.reviews) {
+                    const box = document.createElement("div");
+                    const p = document.createElement("p");
+                    box.style.border = "2px solid black";
+                    p.textContent = r.rating + " " + r.comment + " " + r.date + " " + r.reviewerName + " " + r.reviewerEmail;
+                    box.appendChild(p)
+                    rev.appendChild(box)
+                }
+                });
+                h4s.addEventListener("click", ()=>{
+                  rev.innerHTML = "";
+                    const box = document.createElement("div");
+                    box.style.border = "2px solid black";
+                    const p = document.createElement("p");
+                    p.textContent = product.weight + " " + product.dimensions + " " + product.warrantyInformation + " " + product.shippingInformation + " " + product.returnPolicy;
+                    box.appendChild(p)
+                    rev.appendChild(box)
+                })
+                
             })
             .catch(error => console.error(error));
         const quan = document.createElement("input");
@@ -260,7 +396,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const add = document.createElement("button");
         add.setAttribute("id", "ADD");
         add.textContent = "Add to Cart";
-        //count += 1;
 
         prodInfo.appendChild(tags);
         prodInfo.appendChild(h3);
@@ -269,14 +404,19 @@ document.addEventListener("DOMContentLoaded", () => {
         prodInfo.appendChild(desc);
         prodInfo.appendChild(quan);
         prodInfo.appendChild(add);
+       prodInfo.appendChild(choose);
 
 
         prod.appendChild(prodImg);
         prod.appendChild(prodInfo);
-        //prod.appendChild(add);
         main.appendChild(prod);
         count = quan.value;
-        add.addEventListener("click", () => { addToCart(e, quan.value) });
+        add.addEventListener("click", () => {
+            if (quan.value.length != 0) { addToCart(e, quan.value) }
+            else {
+                alert("Please enter a quantity for the selected product.")
+            }
+        });
     };
 
 
@@ -307,6 +447,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     //Home View
     function homeView(product) {
+        cartAmount();
         main.innerHTML = "";
         pageHeading.textContent = "Home";
         const title = document.createElement("h3");
@@ -314,6 +455,7 @@ document.addEventListener("DOMContentLoaded", () => {
         title.style.textAlign = "center";
         const featured = document.createElement("div");
         featured.setAttribute("id", "featured");
+        featured.appendChild(title);
         for (let pro of product.products) {
             if (Number(pro.rating) >= 4.8) {
                 const feabutton = document.createElement("button");
@@ -327,7 +469,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 feabutton.addEventListener("click", (e) => { singleProduct(e, "Home/") })
                 featured.appendChild(feabutton);
             }
-            featured.appendChild(title);
             main.appendChild(featured);
         }
     }
@@ -335,7 +476,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     //Browse View
     //this is for product list
-    function browseView(product) {//work on filters
+    function browseView(product) {
+        cartAmount();
         main.innerHTML = "";
         pageHeading.textContent = "Browse Products";
         const maindiv = document.createElement("div");
@@ -387,11 +529,11 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         const allCats = document.createElement("div");
         allCats.className = "hidden";
-        let cselect;//for filter
+        let cselect;//for selected category 
         for (let l of list) {
             const cat = document.createElement("div");
             const rad = document.createElement("input");
-            rad.setAttribute("type", "radio");
+            rad.setAttribute("type", "checkbox");
             rad.setAttribute("id", l);
             const radLabel = document.createElement("label");
             radLabel.setAttribute("for", l);
@@ -452,11 +594,11 @@ document.addEventListener("DOMContentLoaded", () => {
         price.appendChild(priceButton);
         price.appendChild(pricerange);
 
-
+        //applies all selected filters at once
         const filterButton = document.createElement("button");
         filterButton.textContent = "Apply Filters";
 
-
+        //creating Departments sidebar
         sidebar.appendChild(stitle);
         sidebar.appendChild(nom);
         sidebar.appendChild(cate);
@@ -469,13 +611,13 @@ document.addEventListener("DOMContentLoaded", () => {
         b.textContent = "Results ";
         p.appendChild(b);
 
+        const li = prod.childNodes
         const clear = document.createElement("button");
         clear.textContent = "X Clear All"
+        //this is to clear filters
         clear.addEventListener("click", () => {
-            // for (let p of product.products) {
-            //     productPage(pro, prod, p);
-            // }
-        });//this is to clear filters
+            browseView(product);//resets page
+        });
         p.appendChild(clear);
         p.style.textAlign = "center";
         const d = document.createElement("div");
@@ -502,7 +644,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         //this is to set filters
-        const li = prod.childNodes
         filterButton.addEventListener("click", () => {
             console.log(min.value + " " + max.value);
             filter(li, nomn.value, cselect, r, min.value, max.value)
@@ -511,34 +652,28 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function filter(productlist, namef, cate, rating, minPrice, maxPrice) {
+        let found = false;
         productlist.forEach((i) => {
             i.className = "hidden";
             const match = i.dataset.title.toLowerCase();
             const rate = i.dataset.rating;
             const price = i.dataset.price;
             const category = i.dataset.category.charAt(0).toUpperCase() + i.dataset.category.slice(1);
-            //p.category.charAt(0).toUpperCase() + p.category.slice(1)
-            if (namef != "" && match.includes(namef)) {
-                console.log("Match")
+
+            const name = (namef != "" && match.includes(namef));
+            const cat = (cate == category);
+            const r = (Number(rate) >= Number(rating) && Number(rate) < Number(rating) + 1);
+            const pris = (Number(price) >= Number(minPrice) && Number(price) <= Number(maxPrice));
+            //doesn't work properly :(
+            if (name && cat && r && pris || name && cat && r || name && r && pris || name && cat && pris || cat && r && pris
+                || name && cat || cat && r || cat && pris || r && pris || r && name || name && pris || pris || name || r || cat) {
                 i.className = "visible";
+                found = true;
             }
-            if (cate == category) {
-                console.log(cate + " matches " + category);
-                i.className = "visible";
-            }
-            if (Number(rate) >= Number(rating) && Number(rate) < Number(rating) + 1) {
-                console.log(rate + " is around " + rating);
-                i.className = "visible";
-            }
-            if (Number(price) >= Number(minPrice) && Number(price) <= Number(maxPrice)) {
-                console.log(price + " is in range");
-                i.className = "visible";
-            }
-            // if(namef != "" && match.includes(namef) && cate == category ){
-            //     i.className = "visible";
-            // }
-            //how to do it so it works even if one filter wasnt set??
-        })
+        });
+        if (found == false) {
+            toasterMessage("No matches found.")
+        }
     }
 
     function productPage(maindiv, prod, pro) {

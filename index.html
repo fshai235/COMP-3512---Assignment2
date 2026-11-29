@@ -11,7 +11,7 @@
     <header>
         <article id="headerView">
             <!-- for logo -->
-            <p><button href="#mainView" id="logo" >logo<img src = ""></button></p>
+            <p id="logocontainer"><button href="#mainView" id="logo"><img src="data/Logo.png" id="logoimg" alt="'Above and Beyond' logo" title="'Above and Beyond' logo"></button></p>
             <p><button href="#mainView" id="HOME"><b>Home</b></button> | <button href="#mainView"
                     id="BROWSE"><b>Browse</b></button> | <button id="ABOUT" command="show-modal"
                     commandfor="aboutDialog"><b>About</b></button></p>
@@ -19,43 +19,48 @@
             <dialog id="aboutDialog">
                 <h2>About This Webpage</h2>
                 <div id="aboutInfo">
-                    <p>This is a mock webpage created for an academic project in a Web Development course. All base
-                        coding was comepleted in Visual Studio Code and tested using the Integrated Browser view</p>
-                    <p><a href="https://github.com/fshai235/COMP-3512---Assignment2.git">Github Repository</a></p>
-                    <p>Credits: ???</p>
+                    <p><i>Above and Beyond</i>is a mock webpage created by Fatima Shaik for an academic project in a Web Development course. All base
+                        coding was completed in Visual Studio Code and tested using the Integrated Browser view. The
+                        site represents an online shopping page where the user can browse through products, search for
+                        items, view product details and add it to their shopping cart where they can choose shipping
+                        options before checking out for payment.</p>
+                    <p>This is the original location for the site's source code: <a href="https://github.com/fshai235/COMP-3512---Assignment2.git">Github Repository</a></p>
+                    <h4>Credits</h4> <p>CSS, HTML, and JavaScript: Fatima Shaik</p>
                 </div>
                 <button commandfor="aboutDialog" command="close">X</button>
             </dialog>
 
             <p id="CART">Cart</p>
             <div id="cartCount">0</div>
-
         </article>
     </header>
     <main>
-        <div id="toaster" class="hidden"></div>
+
         <h2><i>Above and Beyond</i></h2>
+        <div id="toaster" class="hidden"></div>
         <article id="mainView">
             <section class="visible" id="AnB">
-                Welcome to<i>Above and Beyond</i>,where you can find a plethora of products! Look above lavish furniture,
-            to beyond raw chicken, as you browse to your heart's content to fill your empty heart-whoops, I meant
-            cart!
-            <br>
-            Head on over to the Home page to view our featured products, or to the Browse section to view our full
-            catalogue. Happy shopping!
+               <p> Welcome to<i>Above and Beyond</i>,where you can find a plethora of products! Look above lavish
+                furniture,
+                to beyond raw chicken, as you browse to your heart's content to fill your empty heart-whoops, I meant
+                cart!
+                <br>
+                Head on over to the Home page to view our featured products, or to the Browse section to view our full
+                catalogue. Happy shopping!
+                </p>
             </section>
-            
+
         </article>
 
     </main>
 
     <footer>
         <article id="footerView">
-            <p>&copy Fatima Shaik 2026:<a href="https://github.com/fshai235/COMP-3512---Assignment2.git">Github
-                    Repository</a></p>
+            <p><small>&copy Fatima Shaik 2026:<a href="https://github.com/fshai235/COMP-3512---Assignment2.git">Github
+                    Repository</a></small></p>
+                <p><small>Logo design by Fatima Shaik</small></p>
 
         </article>
     </footer>
 </body>
-
 </html>

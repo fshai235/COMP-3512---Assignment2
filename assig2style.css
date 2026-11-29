@@ -1,18 +1,33 @@
 * {
-    font-family: "Inter", sans-serif;
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
     padding: 1%;
-
+     /* color: rgb(153, 170, 185); */
+     
 }
 
 html {
-    border: 2px rgb(0, 4, 8);
+    border: 20px solid rgba(194, 155, 219, 0.782);
+    border-style: double;
     background-color: aliceblue;
+    /* background-color: rgb(35, 1, 67); */
+   
 }
 
 header,
 footer {
     background-color: rgba(93, 2, 190, 0.223);
     text-align: center;
+    
+}
+
+#logo{
+   float: left ;
+}
+
+#logoimg{
+    height: auto;
+    width: 65px;
+   
 }
 
 header p button{
@@ -20,13 +35,23 @@ header p button{
     border-style: hidden;
 }
 
+dialog{
+    /* font-family:'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif; */
+    background-color: rgb(95, 158, 160);
+    color: rgb(223, 232, 240);
+    border: 20px solid rgb(96, 167, 180);
+    border-style: groove;
+    width: 50%;
+    height: 50%;
+}
+
 #headerView,
 #forBrowse,
-#prod, #shipSumm, #department, #singleProduct, #mainView {
+#prod, #shipSumm, #department, #singleProduct, #mainView, #Summary, #rev {
     display: flex;
 }
 
-#headerView p {
+#headerView p, #rev div {
     flex: 1;
 }
 
@@ -45,6 +70,16 @@ header p button{
     /* background-color: rgba(232, 196, 166, 0.516); */
     padding: 2%;
 
+}
+
+#screen{
+width: 50%;
+
+}
+
+#Summary{
+    justify-content: space-between;
+    align-items: center;
 }
 
 th {
@@ -70,7 +105,7 @@ th {
     display: block;
 }
 
-#departments{
+#departments, #screen{
     background-color: rgba(208, 204, 213, 0.223);
 }
 
@@ -93,16 +128,15 @@ th {
     border-radius: 5px;
 }
 
-#prod, #department {
+#prod, #department, #featured {
     list-style-type: none;
-    /* display: flex; */
     flex-wrap: wrap;
     justify-content: center;
 }
 
 #checkoutButton, #ADD, #delAll{
     border-radius: 10%;
-    background-color: rgba(63, 179, 192, 0.323);
+    background-color: rgba(73, 191, 204, 0.323);
     
 }
 
