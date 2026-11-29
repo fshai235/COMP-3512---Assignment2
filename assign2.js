@@ -1,7 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
     const main = document.querySelector("#mainView");
     const pageHeading = document.querySelector("main h2");
-    // const shoppingCart = [];
     const shoppingCart = retrieveStorage();
 
     function cartAmount() {
@@ -9,7 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const clic = document.querySelector("#cartCount");
         for (let p of shoppingCart) {
             amount += Number(p.quantity);
-        }//how to update cart amount
+        }
         clic.textContent = amount;
     }
 
@@ -33,6 +32,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function removeStorage() {
         localStorage.removeItem('shoppingCart');
+        shoppingCart.length = 0;
     }
 
     function addToCart(e, count) {
@@ -43,10 +43,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 shoppingCart.splice(i, 1);
             }
         }
-        console.log(shoppingCart);
         updateStorage()
         cartAmount();
-        toasterMessage("You have added " + e.target.dataset.title + " to cart. Reload page to see cart amount.");
+        toasterMessage("You have added " + e.target.dataset.title + " to cart.");
     }
 
     function delItem(e) {
@@ -60,7 +59,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     p.quantity -= 1;
                 }
             }
-            updateStorage()
+            updateStorage();
             cartAmount();
             cartView()
         } else {
@@ -76,7 +75,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
-    function toasterMessage(message) {//style this to make it pop
+    function toasterMessage(message) {
         const area = document.querySelector("#toaster");
         area.className = "visible";
         area.textContent = message;
@@ -93,6 +92,7 @@ document.addEventListener("DOMContentLoaded", () => {
         cartAmount();
         main.innerHTML = "";
         pageHeading.textContent = "Shopping Cart";
+        console.log(shoppingCart.length);
         if (shoppingCart.length != 0) {
             const items = document.createElement("div");
             items.setAttribute("id", "cartItems");
@@ -158,9 +158,8 @@ document.addEventListener("DOMContentLoaded", () => {
             delAll.setAttribute("id", "delAll");
             delAll.addEventListener("click", () => {
                 removeStorage();
-                // clic.textContent = "0";
-                cartAmount();
                 cartView();
+                cartAmount();
             })
             cart.appendChild(itable);
             cart.appendChild(delAll);
@@ -247,7 +246,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const merch = document.createElement("span");
             merch.textContent = "Merchandise";
             const merchN = document.createElement("span");
-            merchN.textContent = "$" + st;
+            merchN.textContent = "$" + Number(st).toFixed(2);
             m.appendChild(merch);
             m.appendChild(merchN);
             const shipping = document.createElement("span");
@@ -345,15 +344,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const choose = document.createElement("div");
         const rev = document.createElement("div");
-       
+
         rev.setAttribute("id", "rev")
         const h4r = document.createElement("button");
         h4r.textContent = "Customer Reviews";
-         const h4s = document.createElement("button");
+        const h4s = document.createElement("button");
         h4s.textContent = "Specifications";
-         choose.appendChild(h4r);
-         choose.appendChild(h4s)
-         choose.appendChild(rev)
+        choose.appendChild(h4r);
+        choose.appendChild(h4s)
+        choose.appendChild(rev)
         const tags = document.createElement("div");
         const prourl = "https://dummyjson.com/products/" + e.target.id;
         fetch(prourl)
@@ -365,28 +364,57 @@ document.addEventListener("DOMContentLoaded", () => {
                     tag.textContent = i;
                     tags.appendChild(tag);
                 };
-                
-                h4r.addEventListener("click", ()=>{
+                //product reviews
+                h4r.addEventListener("click", () => {
                     rev.innerHTML = "";
-                    for (let r of product.reviews) {
-                    const box = document.createElement("div");
-                    const p = document.createElement("p");
-                    box.style.border = "2px solid black";
-                    p.textContent = r.rating + " " + r.comment + " " + r.date + " " + r.reviewerName + " " + r.reviewerEmail;
-                    box.appendChild(p)
-                    rev.appendChild(box)
-                }
+                    for (let sp of product.reviews) {
+                        const box = document.createElement("div");
+                        const r = document.createElement("p");
+                        const c = document.createElement("p");
+                        const d = document.createElement("p");
+                        const n = document.createElement("p");
+                        const e = document.createElement("p");
+                        box.style.border = "2px solid black";
+                        let star = "";
+                        for (let i = 0; i < Number(sp.rating); i++) {
+                            star += "⭐";
+                        }
+                        r.textContent = star;
+                        c.textContent = "Comment: " + sp.comment;
+                        d.textContent = "Date: " + sp.date;
+                        n.textContent = "Name: " + sp.reviewerName;
+                        e.textContent = "Email: " + sp.reviewerEmail;
+                        box.appendChild(r)
+                        box.appendChild(c)
+                        box.appendChild(d)
+                        box.appendChild(n)
+                        box.appendChild(e)
+                        rev.appendChild(box)
+                    }
                 });
-                h4s.addEventListener("click", ()=>{
-                  rev.innerHTML = "";
+                //product specification
+                h4s.addEventListener("click", () => {
+                    rev.innerHTML = "";
                     const box = document.createElement("div");
                     box.style.border = "2px solid black";
-                    const p = document.createElement("p");
-                    p.textContent = product.weight + " " + product.dimensions + " " + product.warrantyInformation + " " + product.shippingInformation + " " + product.returnPolicy;
-                    box.appendChild(p)
+                    const w = document.createElement("p");
+                    const d = document.createElement("p");
+                    const wi = document.createElement("p");
+                    const si = document.createElement("p");
+                    const rp = document.createElement("p");
+                    w.textContent = "Weight: " + product.weight + "kg";
+                    d.textContent = "Dimensions: width- " + product.dimensions.width + "cm, height- " + product.dimensions.height + "cm, depth- " + product.dimensions.depth + "cm";
+                    wi.textContent = "Warranty: " + product.warrantyInformation;
+                    si.textContent = "Shipping Information: " + product.shippingInformation
+                    rp.textContent = "Return Policy: " + product.returnPolicy;
+                    box.appendChild(w)
+                    box.appendChild(d)
+                    box.appendChild(wi)
+                    box.appendChild(si)
+                    box.appendChild(rp)
                     rev.appendChild(box)
                 })
-                
+
             })
             .catch(error => console.error(error));
         const quan = document.createElement("input");
@@ -404,7 +432,7 @@ document.addEventListener("DOMContentLoaded", () => {
         prodInfo.appendChild(desc);
         prodInfo.appendChild(quan);
         prodInfo.appendChild(add);
-       prodInfo.appendChild(choose);
+        prodInfo.appendChild(choose);
 
 
         prod.appendChild(prodImg);
@@ -488,6 +516,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const pro = document.createElement("div");//for anything product browsing related
         pro.setAttribute("id", "department");
+
+
 
         //to build product view
         for (let p of product.products) {
